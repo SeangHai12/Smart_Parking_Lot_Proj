@@ -23,7 +23,6 @@ def resolve_project_path(path: str | Path) -> Path:
 
 def run_image_pipeline(
     image_path: str | Path,
-    slots_path: str | Path = "Dataset/slots.json",
     output_path: str | Path | None = None,
 ):
     frame = cv2.imread(str(resolve_project_path(image_path)))
@@ -31,7 +30,7 @@ def run_image_pipeline(
         raise FileNotFoundError(f"Unable to load image: {image_path}")
 
     manager = ParkingSpaceManager(overlap_threshold=0.25)
-    resolved_slots_path = resolve_project_path(slots_path)
+    resolved_slots_path = resolve_project_path("Dataset/slots.json")
     if resolved_slots_path.exists():
         manager.load_slots(resolved_slots_path)
     if not manager.slots:
@@ -63,16 +62,12 @@ def main() -> None:
         "--image", required=True, help="Path to input parking lot image"
     )
     parser.add_argument(
-        "--slots", default="Dataset/slots.json", help="Path to slots JSON"
-    )
-    parser.add_argument(
         "--output", default="output_annotated.jpg", help="Output image path"
     )
     args = parser.parse_args()
 
     _, _, metrics = run_image_pipeline(
         image_path=args.image,
-        slots_path=args.slots,
         output_path=args.output,
     )
     print(f"Saved annotated result to {args.output}")

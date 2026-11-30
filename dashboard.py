@@ -16,7 +16,6 @@ st.set_page_config(
 )
 
 PROJECT_ROOT = Path(__file__).resolve().parent
-DEFAULT_SLOTS_PATH = PROJECT_ROOT / "Dataset" / "slots.json"
 DEFAULT_MODEL_PATH = PROJECT_ROOT / "models" / "yolo11s.pt"
 DEFAULT_CONF_THRESHOLD = 0.05
 DEFAULT_OVERLAP_THRESHOLD = 0.25
@@ -32,16 +31,6 @@ def get_detector() -> VehicleDetector:
 
 def bgr_to_rgb(frame: np.ndarray) -> np.ndarray:
     return cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-
-
-def load_initial_manager(slots_file: Path) -> ParkingSpaceManager:
-    manager = ParkingSpaceManager(overlap_threshold=DEFAULT_OVERLAP_THRESHOLD)
-    if slots_file.exists():
-        try:
-            manager.load_slots(slots_file)
-        except Exception as exc:
-            st.warning(f"Could not load {slots_file}: {exc}")
-    return manager
 
 
 def load_reference_frame(source_path: Path) -> np.ndarray | None:
@@ -71,15 +60,6 @@ def main() -> None:
 
     # --- Sidebar Configuration ---
     st.sidebar.header("Parking Source")
-    slots_file = DEFAULT_SLOTS_PATH
-
-    if "slot_manager" not in st.session_state:
-        st.session_state.slot_manager = load_initial_manager(slots_file)
-        st.session_state["loaded_slots_file"] = str(slots_file)
-    elif str(slots_file) != st.session_state.get("loaded_slots_file"):
-        st.session_state.slot_manager = load_initial_manager(slots_file)
-        st.session_state["loaded_slots_file"] = str(slots_file)
-    st.session_state.slot_manager.overlap_threshold = DEFAULT_OVERLAP_THRESHOLD
 
     # --- Local Dataset and Upload Source Selection ---
     dataset_dirs = [
@@ -141,7 +121,6 @@ def main() -> None:
         selected_source = source_option
 
     source_key = str(Path(selected_source).resolve()) if selected_source else ""
-    manager: ParkingSpaceManager = st.session_state.slot_manager
 
     tab_monitor = st.container()
 
@@ -164,26 +143,23 @@ def main() -> None:
             ".webp",
         }
 
+        automatic_layouts = st.session_state.setdefault("automatic_slot_layouts", {})
+        if source_key not in automatic_layouts:
+            reference_frame = load_reference_frame(source_path)
+            if reference_frame is None:
+                st.error(f"Could not read a reference frame from {source_path}.")
+                return
+            automatic_layouts[source_key] = detect_parking_slots(reference_frame)
+        manager = ParkingSpaceManager(
+            slots=automatic_layouts[source_key],
+            overlap_threshold=DEFAULT_OVERLAP_THRESHOLD,
+        )
         if not manager.slots:
-            automatic_layouts = st.session_state.setdefault(
-                "automatic_slot_layouts", {}
+            st.warning(
+                "Automatic parking-space detection found no usable line pattern. "
+                "Vehicle detections will still be shown, but occupancy rates "
+                "cannot be calculated."
             )
-            if source_key not in automatic_layouts:
-                reference_frame = load_reference_frame(source_path)
-                if reference_frame is None:
-                    st.error(f"Could not read a reference frame from {source_path}.")
-                    return
-                automatic_layouts[source_key] = detect_parking_slots(reference_frame)
-            manager = ParkingSpaceManager(
-                slots=automatic_layouts[source_key],
-                overlap_threshold=DEFAULT_OVERLAP_THRESHOLD,
-            )
-            if not manager.slots:
-                st.warning(
-                    "Automatic parking-space detection found no usable line pattern. "
-                    "Vehicle detections will still be shown, but occupancy rates "
-                    "cannot be calculated."
-                )
 
         col_start, col_stop = st.columns([1, 5])
         run_stream = col_start.button("Start Monitoring", type="primary")
