@@ -1,6 +1,4 @@
-import json
 import math
-from pathlib import Path
 from typing import Any
 import cv2
 import numpy as np
@@ -402,46 +400,6 @@ class ParkingSpaceManager:
         """
         self.slots: list[dict[str, Any]] = slots or []
         self.overlap_threshold = overlap_threshold
-
-    def add_slot(self, slot_id: str, points: list[list[int]]) -> None:
-        self.slots.append({"id": slot_id, "points": points})
-
-    def remove_slot(self, slot_id: str) -> None:
-        self.slots = [s for s in self.slots if s["id"] != slot_id]
-
-    def load_slots(self, filepath: str | Path) -> None:
-        path = Path(filepath)
-        if not path.exists():
-            raise FileNotFoundError(f"Slot configuration not found: {path}")
-        with path.open("r", encoding="utf-8") as f:
-            data = json.load(f)
-        if not isinstance(data, dict) or not isinstance(data.get("slots", []), list):
-            raise ValueError("Slot configuration must contain a 'slots' list.")
-
-        slots: list[dict[str, Any]] = []
-        for index, slot in enumerate(data["slots"]):
-            if not isinstance(slot, dict):
-                raise ValueError(f"Slot at index {index} must be a JSON object.")
-            if "id" not in slot or "points" not in slot:
-                raise ValueError(
-                    f"Slot at index {index} must contain 'id' and 'points'."
-                )
-            points = slot["points"]
-            if (
-                not isinstance(points, list)
-                or len(points) < 3
-                or any(
-                    not isinstance(point, list)
-                    or len(point) != 2
-                    or not all(isinstance(value, (int, float)) for value in point)
-                    for point in points
-                )
-            ):
-                raise ValueError(
-                    f"Slot at index {index} has invalid polygon points."
-                )
-            slots.append({"id": str(slot["id"]), "points": points})
-        self.slots = slots
 
     def classify_slots(
         self,

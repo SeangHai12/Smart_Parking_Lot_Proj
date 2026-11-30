@@ -63,10 +63,7 @@ def main() -> None:
 
     # --- Local Dataset and Upload Source Selection ---
     dataset_dirs = [
-        PROJECT_ROOT / "Datasets",
-        PROJECT_ROOT / "datasets",
         PROJECT_ROOT / "Dataset",
-        PROJECT_ROOT / "dataset",
     ]
     dataset_media_by_path = {
         str(path.resolve()).casefold(): str(path.resolve())
@@ -259,9 +256,7 @@ def main() -> None:
                     )
 
                     metrics = (
-                        calculate_occupancy_metrics(
-                            last_statuses, last_detections
-                        )
+                        calculate_occupancy_metrics(last_statuses, last_detections)
                         if manager.slots
                         else None
                     )
@@ -276,9 +271,7 @@ def main() -> None:
 
                     if metrics is not None:
                         m_total.metric("Total Spaces", metrics["total_slots"])
-                        m_avail.metric(
-                            "Available Spaces", metrics["available_count"]
-                        )
+                        m_avail.metric("Available Spaces", metrics["available_count"])
                         m_occ.metric("Occupied Spaces", metrics["occupied_count"])
                         m_occupancy_rate.metric(
                             "Occupancy Rate", f"{metrics['occupancy_rate']}%"
@@ -316,6 +309,7 @@ def main() -> None:
             finally:
                 cap.release()
                 st.session_state["running"] = False
+
 
 if __name__ == "__main__":
     main()
