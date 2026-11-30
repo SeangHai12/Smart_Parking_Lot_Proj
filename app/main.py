@@ -10,10 +10,10 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from app.occupancy_calculation import calculate_occupancy_metrics
-from app.parking_detection import ParkingSpaceManager
-from app.vehicle_detection import VehicleDetector
-from app.visualization import draw_parking_overlay
+from occupancy_calculation import calculate_occupancy_metrics
+from parking_detection import ParkingSpaceManager
+from vehicle_detection import VehicleDetector
+from visualization import draw_parking_overlay
 
 
 def resolve_project_path(path: str | Path) -> Path:
@@ -59,9 +59,15 @@ def run_image_pipeline(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Smart Parking System CLI")
-    parser.add_argument("--image", required=True, help="Path to input parking lot image")
-    parser.add_argument("--slots", default="Dataset/slots.json", help="Path to slots JSON")
-    parser.add_argument("--output", default="output_annotated.jpg", help="Output image path")
+    parser.add_argument(
+        "--image", required=True, help="Path to input parking lot image"
+    )
+    parser.add_argument(
+        "--slots", default="Dataset/slots.json", help="Path to slots JSON"
+    )
+    parser.add_argument(
+        "--output", default="output_annotated.jpg", help="Output image path"
+    )
     args = parser.parse_args()
 
     _, _, metrics = run_image_pipeline(
