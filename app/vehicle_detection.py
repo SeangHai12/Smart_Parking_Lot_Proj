@@ -4,7 +4,7 @@ import numpy as np
 import cv2
 from ultralytics import YOLO
 
-# COCO IDs grouped as road vehicles for detection; individual types are not exposed.
+# IDs grouped as road vehicles for detection; individual types are not exposed.
 VEHICLE_CLASS_IDS = [2, 3, 5, 7]
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
@@ -110,8 +110,7 @@ class VehicleDetector:
             return []
 
         reference_areas = [
-            (item["bbox"][2] - item["bbox"][0])
-            * (item["bbox"][3] - item["bbox"][1])
+            (item["bbox"][2] - item["bbox"][0]) * (item["bbox"][3] - item["bbox"][1])
             for item in valid_candidates
             if item["confidence"] >= max(0.15, self.conf_threshold)
         ]
@@ -145,8 +144,7 @@ class VehicleDetector:
             return []
 
         return [
-            valid_candidates[int(index)]
-            for index in np.asarray(selected).reshape(-1)
+            valid_candidates[int(index)] for index in np.asarray(selected).reshape(-1)
         ]
 
     def detect(self, frame: np.ndarray) -> list[dict[str, Any]]:

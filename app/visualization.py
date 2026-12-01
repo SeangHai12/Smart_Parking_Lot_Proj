@@ -89,23 +89,4 @@ def draw_parking_overlay(
                 cv2.LINE_AA,
             )
 
-    # 4. Optional top-left summary banner
-    if show_hud and metrics:
-        hud_text = (
-            f"Available: {metrics['available_count']}/{metrics['total_slots']}  |  "
-            f"Occupied: {metrics['occupied_count']}  |  "
-            f"Occupancy: {metrics['occupancy_rate']}%"
-        )
-        cv2.rectangle(output, (12, 12), (560, 44), COLOR_TEXT_BG, -1)
-        cv2.putText(
-            output,
-            hud_text,
-            (20, 34),
-            cv2.FONT_HERSHEY_SIMPLEX,
-            0.62,
-            COLOR_WHITE,
-            2,
-            cv2.LINE_AA,
-        )
-
     return output
