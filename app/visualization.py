@@ -5,7 +5,7 @@ import numpy as np
 # BGR colors for OpenCV
 COLOR_AVAILABLE = (40, 180, 40)  # Green
 COLOR_OCCUPIED = (45, 45, 220)  # Red
-COLOR_TEXT_BG = (25, 25, 25)  # Dark slate
+COLOR_TEXT_BG = (25, 25, 25)  # kinda brown
 COLOR_WHITE = (255, 255, 255)
 COLOR_VEHICLE_BOX = (255, 190, 0)  # Cyan-blue
 
@@ -73,7 +73,7 @@ def draw_parking_overlay(
                 cv2.LINE_AA,
             )
 
-    # 3. Optional YOLO vehicle bounding boxes
+    # 3. YOLO vehicle bounding boxes
     if show_vehicle_boxes and detections:
         for det in detections:
             x1, y1, x2, y2 = det["bbox"]
